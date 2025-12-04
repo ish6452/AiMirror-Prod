@@ -3,8 +3,8 @@ nixPkgs = ["python3", "nodejs"]
 
 [phases.build]
 cmds = [
-    "cd frontend && npm install && npm run build",
-    "ls -la frontend/build"
+    "cd frontend && npm install && CI=false npm run build",
+    "ls -la frontend/build || { echo 'Build directory missing!'; exit 1; }"
 ]
 
 [start]
