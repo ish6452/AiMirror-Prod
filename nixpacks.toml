@@ -3,7 +3,8 @@ nixPkgs = ["python3", "nodejs"]
 
 [phases.build]
 cmds = [
-    "cd frontend && npm install && npm run build"
+    "cd frontend && npm install && npm run build",
+    "ls -la frontend/build"
 ]
 
 [start]
