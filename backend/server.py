@@ -53,6 +53,34 @@ async def get_status_checks():
     status_checks = await db.status_checks.find().to_list(1000)
     return [StatusCheck(**status_check) for status_check in status_checks]
 
+@api_router.get("/debug-files")
+async def debug_files():
+    try:
+        root_parent = ROOT_DIR.parent
+        files_in_root = os.listdir(root_parent)
+        
+        frontend_path = root_parent / "frontend"
+        files_in_frontend = []
+        if frontend_path.exists():
+            files_in_frontend = os.listdir(frontend_path)
+            
+        build_path = frontend_path / "build"
+        files_in_build = []
+        if build_path.exists():
+            files_in_build = os.listdir(build_path)
+            
+        return {
+            "root_dir": str(root_parent),
+            "files_in_root": files_in_root,
+            "frontend_path": str(frontend_path),
+            "files_in_frontend": files_in_frontend,
+            "build_path": str(build_path),
+            "files_in_build": files_in_build,
+            "cwd": os.getcwd()
+        }
+    except Exception as e:
+        return {"error": str(e)}
+
 # Include the router in the main app
 app.include_router(api_router)
 
