@@ -1,95 +1,46 @@
 # Deployment Guide for AI Mirror of Truth
 
-This guide explains how to deploy your project.
-**Important:** You will push your **entire project** (both `frontend` and `backend` folders) to a **single GitHub repository**.
-- **Frontend** will be deployed to **GitHub Pages** (hosted from the same repo).
-- **Backend** will be deployed to **Railway** (connected to the same repo, but configured to run only the `backend` folder).
+This guide explains how to deploy your project to **Railway** as a single service.
+
+The project is configured to build both the Frontend (React) and Backend (FastAPI) together and serve them as one application.
 
 ## 1. Prerequisites
 
 - A [GitHub](https://github.com/) account.
-- A [Railway](https://railway.app/) account (Login with GitHub recommended).
+- A [Railway](https://railway.app/) account.
 - Git installed on your machine.
-- Node.js and npm installed.
 
 ## 2. Push to GitHub
 
-Before deploying, ensure your code is on GitHub.
-1. Initialize git in your project root (if not already done):
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit"
-   ```
-2. Create a new repository on GitHub.
-3. Push your code:
-   ```bash
-   git remote add origin <YOUR_GITHUB_REPO_URL>
-   git push -u origin main
-   ```
+Ensure your latest code is pushed to GitHub (which we have already done).
 
-## 3. Frontend Deployment (GitHub Pages)
+## 3. Deploy to Railway
 
-The frontend is a React application.
-
-### Step 3.1: Verify Configuration
-Open `frontend/package.json` and check the `"homepage"` field.
-It should look like:
-```json
-"homepage": "https://<YOUR_GITHUB_USERNAME>.github.io/<YOUR_REPO_NAME>"
-```
-**Action:** Update this URL to match your actual GitHub username and repository name.
-
-### Step 3.2: Install & Deploy
-Open a terminal in the `frontend` directory:
-```bash
-cd frontend
-npm install
-npm run deploy
-```
-This command builds the app and pushes it to a special `gh-pages` branch in your repository.
-**Enable Pages:** Go to GitHub Repo > Settings > Pages > Source: `Deploy from a branch` > Select `gh-pages` / root > Save.
-
----
-
-## 4. Backend Deployment (Railway)
-
-We will deploy the Python FastAPI backend to Railway.
-
-### Step 4.1: Create Project on Railway
+### Step 3.1: Create Project
 1. Log in to [Railway Dashboard](https://railway.app/dashboard).
 2. Click **+ New Project** > **Deploy from GitHub repo**.
-3. Select your repository (`Ai-mirror-of-truth-ongoing--main`).
+3. Select your repository (`Ai-Mirror-Web`).
 4. Click **Deploy Now**.
 
-### Step 4.2: Configure Root Directory (Crucial!)
-Railway will try to detect the app in the root, but our app is in `backend/`.
+### Step 3.2: Configure Settings (IMPORTANT)
 1. Click on the newly created service card.
 2. Go to **Settings** > **Build**.
-3. Find **Root Directory** and change it to:
-   ```
-   backend
-   ```
-4. Railway should automatically detect the change and trigger a redeploy. If not, you might need to manually trigger one.
+3. **Root Directory**: Ensure this is empty or set to `/` (Default). **DO NOT** change this to `backend`.
+   - *Reason: The build script needs access to both `frontend` and `backend` folders.*
 
-### Step 4.3: Environment Variables
-1. Go to the **Variables** tab in your service.
-2. Add the variables from your local `backend/.env` file:
+### Step 3.3: Environment Variables
+1. Go to the **Variables** tab.
+2. Add the following variables (values from your local `backend/.env`):
    - `MONGO_URL`: Your MongoDB connection string.
-   - `DB_NAME`: Your database name.
-   - `PORT`: `8000` (Optional, Railway sets this automatically, but good to have).
+   - `DB_NAME`: Your database name (e.g., `ai_mirror`).
+   - `PORT`: `8000` (Optional, Railway usually handles this, but good to set).
 
-### Step 4.4: Generate Domain
-1. Go to the **Settings** tab.
-2. Under **Networking**, click **Generate Domain**.
-3. You will get a URL like `https://ai-mirror-backend-production.up.railway.app`.
+### Step 3.4: Verify Deployment
+1. Go to the **Deployments** tab and watch the build logs.
+2. Once deployed, go to **Settings** > **Networking** > **Generate Domain**.
+3. Visit the generated URL. You should see your React frontend.
 
----
+## Troubleshooting
 
-## 5. Connect Frontend to Backend
-
-Now that the backend is live:
-1. Copy the Railway domain (e.g., `https://...up.railway.app`).
-2. Update your frontend code to use this URL for API calls.
-   - *Note: Since your current code uses `face-api.js` locally, you might not have direct API calls yet. If you do add them later, use this URL.*
-3. If you made changes, run `npm run deploy` in the `frontend` folder again.
+- **Build Failed?** Check the logs. If it says "directory not found", check your Root Directory setting.
+- **App Crashes?** Check `Deploy Logs`. Missing `MONGO_URL` is a common cause.
