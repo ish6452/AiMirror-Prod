@@ -9,7 +9,9 @@ cmds = [
 
 [phases.build]
 cmds = [
-    "CI=false npm run build"
+    "CI=false npm run build",
+    "mkdir -p static",
+    "cp -r build/* static/"
 ]
 
 [start]

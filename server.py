@@ -1,67 +1,16 @@
 from fastapi import FastAPI, APIRouter
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
-import os
-import logging
-from pathlib import Path
-from pydantic import BaseModel, Field
-from typing import List
-import uuid
-from datetime import datetime
+from fastapi.responses import FileResponse, JSONResponse
 
-
-ROOT_DIR = Path(__file__).parent
-env_path = ROOT_DIR / '.env'
-print(f"Loading env from {env_path}, exists: {env_path.exists()}")
-load_dotenv(env_path)
-
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
-
-# Create the main app without a prefix
-app = FastAPI()
-
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
-
-
-# Define Models
-class StatusCheck(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
-
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
-
-# Include the router in the main app
-app.include_router(api_router)
+# ... (imports)
 
 # Mount the frontend build directory
 # Ensure this is after the API router so API routes take precedence
-frontend_build_dir = ROOT_DIR / "build"
+# Check for 'static' (production) first, then 'build' (local)
+if (ROOT_DIR / "static").exists():
+    frontend_build_dir = ROOT_DIR / "static"
+else:
+    frontend_build_dir = ROOT_DIR / "build"
+
 if frontend_build_dir.exists():
     app.mount("/", StaticFiles(directory=str(frontend_build_dir), html=True), name="frontend")
 else:
@@ -70,10 +19,11 @@ else:
 # SPA Catch-all route
 @app.exception_handler(404)
 async def custom_404_handler(request, __):
-    frontend_index = frontend_build_dir / "index.html"
-    if frontend_index.exists():
-        return FileResponse(frontend_index)
-    return {"error": "Frontend not found"}
+    if frontend_build_dir.exists():
+        frontend_index = frontend_build_dir / "index.html"
+        if frontend_index.exists():
+            return FileResponse(frontend_index)
+    return JSONResponse(content={"error": "Frontend not found"}, status_code=404)
 
 app.add_middleware(
     CORSMiddleware,
