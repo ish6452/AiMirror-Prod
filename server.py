@@ -16,6 +16,7 @@ from datetime import datetime
 ROOT_DIR = Path(__file__).parent
 env_path = ROOT_DIR / '.env'
 print(f"Loading env from {env_path}, exists: {env_path.exists()}")
+print(f"ROOT_DIR contents: {[p.name for p in ROOT_DIR.iterdir()]}")
 load_dotenv(env_path)
 
 # MongoDB connection
