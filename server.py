@@ -13,8 +13,10 @@ import uuid
 from datetime import datetime
 
 
-ROOT_DIR = Path(__file__).parent.parent
-load_dotenv(ROOT_DIR / '.env')
+ROOT_DIR = Path(__file__).parent
+env_path = ROOT_DIR / '.env'
+print(f"Loading env from {env_path}, exists: {env_path.exists()}")
+load_dotenv(env_path)
 
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
@@ -59,9 +61,11 @@ app.include_router(api_router)
 
 # Mount the frontend build directory
 # Ensure this is after the API router so API routes take precedence
-frontend_build_dir = ROOT_DIR / "static"
+frontend_build_dir = ROOT_DIR / "build"
 if frontend_build_dir.exists():
     app.mount("/", StaticFiles(directory=str(frontend_build_dir), html=True), name="frontend")
+else:
+    print(f"Warning: Frontend build directory not found at {frontend_build_dir}")
 
 # SPA Catch-all route
 @app.exception_handler(404)
@@ -70,8 +74,6 @@ async def custom_404_handler(request, __):
     if frontend_index.exists():
         return FileResponse(frontend_index)
     return {"error": "Frontend not found"}
-else:
-    print(f"Warning: Frontend build directory not found at {frontend_build_dir}")
 
 app.add_middleware(
     CORSMiddleware,
