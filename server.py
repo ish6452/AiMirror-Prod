@@ -13,22 +13,6 @@ from datetime import datetime
 
 
 ROOT_DIR = Path(__file__).parent
-print(f"DEBUG: ROOT_DIR is {ROOT_DIR}")
-try:
-    print(f"DEBUG: Contents of ROOT_DIR: {[x.name for x in ROOT_DIR.iterdir()]}")
-    frontend_dir = ROOT_DIR / "frontend"
-    if frontend_dir.exists():
-        print(f"DEBUG: Contents of frontend_dir: {[x.name for x in frontend_dir.iterdir()]}")
-        build_dir = frontend_dir / "build"
-        if build_dir.exists():
-             print(f"DEBUG: Contents of build_dir: {[x.name for x in build_dir.iterdir()]}")
-        else:
-             print("DEBUG: build_dir does not exist")
-    else:
-        print("DEBUG: frontend_dir does not exist")
-except Exception as e:
-    print(f"DEBUG: Error inspecting directories: {e}")
-
 load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
@@ -74,7 +58,7 @@ app.include_router(api_router)
 
 # Mount the frontend build directory
 # Ensure this is after the API router so API routes take precedence
-frontend_build_dir = ROOT_DIR / "frontend" / "build"
+frontend_build_dir = ROOT_DIR / "static"
 if frontend_build_dir.exists():
     app.mount("/", StaticFiles(directory=str(frontend_build_dir), html=True), name="frontend")
 else:
