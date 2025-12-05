@@ -1,0 +1,11 @@
+{
+    "name": "ai-mirror-root",
+    "private": true,
+    "scripts": {
+        "postinstall": "cd frontend && npm install",
+        "build": "cd frontend && npm run build"
+    },
+    "engines": {
+        "node": "18.x"
+    }
+}
