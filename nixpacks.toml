@@ -11,9 +11,15 @@ cmds = [
 
 [phases.build]
 cmds = [
+    "echo 'Starting build phase...'",
+    "ls -la",
     "CI=false npm run build",
+    "echo 'Build complete. Checking output...'",
+    "ls -la",
     "mkdir -p static",
-    "cp -r build/* static/"
+    "cp -r build/* static/",
+    "echo 'Copy complete. Checking static...'",
+    "ls -la static"
 ]
 
 [start]
