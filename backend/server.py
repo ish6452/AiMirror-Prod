@@ -1,4 +1,5 @@
 from fastapi import FastAPI, APIRouter
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -12,7 +13,7 @@ import uuid
 from datetime import datetime
 
 
-ROOT_DIR = Path(__file__).parent
+ROOT_DIR = Path(__file__).parent.parent
 load_dotenv(ROOT_DIR / '.env')
 
 # MongoDB connection
@@ -61,6 +62,14 @@ app.include_router(api_router)
 frontend_build_dir = ROOT_DIR / "static"
 if frontend_build_dir.exists():
     app.mount("/", StaticFiles(directory=str(frontend_build_dir), html=True), name="frontend")
+
+# SPA Catch-all route
+@app.exception_handler(404)
+async def custom_404_handler(request, __):
+    frontend_index = frontend_build_dir / "index.html"
+    if frontend_index.exists():
+        return FileResponse(frontend_index)
+    return {"error": "Frontend not found"}
 else:
     print(f"Warning: Frontend build directory not found at {frontend_build_dir}")
 
